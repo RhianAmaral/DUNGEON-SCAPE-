@@ -1,7 +1,7 @@
 """Ações de combate contra inimigos."""
 
-from time import sleep
 import random
+from time import sleep
 
 from .estado import Estado
 from .entrada import ler_opcao

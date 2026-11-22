@@ -162,13 +162,13 @@ class JanelaInicial:
         self.escala = escolhida / LARGURA_REF
 
     def iniciar_jogo_atual(self) -> None:
-    
+        """Inicia a partida se houver um jogador conectado."""
+
         if not self.estado.logado:
             self.mensagem("Dungeon Escape", "Realize o login para iniciar o jogo.")
             return
 
         self.iniciar(self.jogador)
-
 
     def px(self, valor: float) -> int:
         """Converte uma medida da imagem original para a escala atual."""
@@ -326,7 +326,7 @@ class JanelaInicial:
         if not self.estado.logado:
             self.mensagem("Dungeon Escape", "Realize o login para iniciar o jogo.")
             return
-            
+
         # A partida roda no terminal; a janela some enquanto o jogo roda.
         self.root.withdraw()
         print("\n[Dungeon Escape] A aventura continua aqui no terminal.")
@@ -339,7 +339,7 @@ class JanelaInicial:
             self.root.deiconify()
             self.root.lift()
             self.root.focus_force()
-#-------------------------------
+    # ---------------------------------------------------------------- login
     def alternar_login(self) -> None:
         if self.estado.logado:
             logout(self.estado)
@@ -354,8 +354,8 @@ class JanelaInicial:
 
         if self.formulario("Login", ["Usuário", "Senha"], "Entrar", validar):
             self._atualizar_interface()
-#-------------------------------
 
+    # -------------------------------------------------------------- cadastro
     def registrar(self) -> None:
         def validar(valores: dict[str, str]) -> str | None:
             usuario = valores["Usuário"].strip()

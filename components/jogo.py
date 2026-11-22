@@ -1,8 +1,7 @@
 
 """Fluxo de uma partida: exploração das salas e menu da partida."""
 
-# Importa recursos para gerar números aleatórios e criar pausas na execução.
-import random
+# Importa o recurso utilizado para criar pausas na execução.
 from time import sleep
 
 # Importa o limite de salas definido nas configurações do jogo.
@@ -20,19 +19,20 @@ from .entrada import ler_opcao
 # Importa a função que exibe o inventário do jogador.
 from .inventario import ver_inventario
 
+# Importa a classe que representa o jogador.
 from .modelos import Player
 
 
 def escolher_porta() -> int:
     """Permite ao jogador escolher uma das três portas."""
 
-    # Exibe as opções de caminhos disponíveis na sala.
+    # Exibe os caminhos disponíveis na sala.
     print("\nEscolha seu caminho:")
     print("[1] Porta à esquerda")
     print("[2] Caminho à frente")
     print("[3] Porta à direita")
 
-    # Solicita uma opção entre 1 e 3 e retorna o valor escolhido.
+    # Solicita uma opção entre 1 e 3.
     return ler_opcao("Escolha uma porta: ", 1, 3)
 
 
@@ -42,10 +42,11 @@ def explorar_sala(estado: Estado, jogador: Player) -> None:
     # Sorteia a quantidade de salas que serão exploradas nesta rodada.
     salas_disponiveis = random.randint(1, LIMITE_DE_SALAS)
 
-    # Percorre as salas sorteadas, começando pela primeira.
-    for numero_sala in range(1, salas_disponiveis + 1):
+    # Percorre a quantidade de salas sorteada.
+    for _ in range(salas_disponiveis):
+
         # Informa ao jogador qual sala está sendo explorada.
-        print(f"\nSala {numero_sala}:")
+        print(f"\nSala {estado.sala_atual}:")
 
         # Permite ao jogador escolher um dos caminhos disponíveis.
         escolher_porta()
@@ -55,6 +56,9 @@ def explorar_sala(estado: Estado, jogador: Player) -> None:
             print("Sua partida foi encerrada.")
             estado.reiniciar_partida(jogador)
             return
+
+        # Avança para a próxima sala.
+        estado.sala_atual += 1
 
         # Exibe uma animação simples para representar a exploração.
         print("Explorando salas.", end="\r", flush=True)
@@ -91,8 +95,10 @@ def iniciar_jogo(estado: Estado, jogador: Player) -> None:
         # Executa a ação correspondente à opção escolhida.
         if opcao == 1:
             explorar_sala(estado, jogador)
+
         elif opcao == 2:
             ver_inventario(estado)
+
         elif opcao == 3:
             # Exibe uma animação antes de retornar ao menu inicial.
             print("Voltando para o menu inicial", end="\r", flush=True)

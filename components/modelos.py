@@ -7,18 +7,22 @@ from dataclasses import dataclass
 @dataclass
 class Inimigo:
     """Representa um inimigo encontrado na masmorra."""
+
     vida: float
     ataque: float
     defesa: float = 0.0
     interacoes: tuple[str, ...] = ("lutar", "fugir", "usar item")
 
     def atacar_player(self, jogador: Player) -> None:
+        """Ataca o jogador, considerando o valor de sua defesa."""
 
-        jogador.vida = int(jogador.vida - self.ataque)
+        dano = max(1, self.ataque - jogador.defesa)
+        jogador.vida = int(jogador.vida - dano)
 
-        
+
 @dataclass
 class Player:
+    """Representa o jogador e seus atributos de combate."""
 
     vida: float
     ataque: float
@@ -31,11 +35,13 @@ class Player:
         dano = max(1, self.ataque - inimigo.defesa)
         inimigo.vida = int(inimigo.vida - dano)
 
+
 @dataclass
 class Item:
     """Representa um item que pode ser encontrado."""
+
     tipo: str
     atk: float
     dfs: float
-    cura: float
+    cura: float = 0
     interacoes: tuple[str, ...] = ("pegar", "descartar")
