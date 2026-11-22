@@ -1,3 +1,4 @@
+
 """Ações de combate contra inimigos."""
 
 import random
@@ -24,6 +25,26 @@ def lutar(estado: Estado, inimigo: Inimigo, jogador: Player) -> bool:
 
         if inimigo.vida <= 0:
             print("Você derrotou o inimigo!")
+
+            # Identifica a dificuldade do inimigo pela sua defesa.
+            dificuldade = max(0, round(inimigo.defesa - 2))
+
+            # Define a recompensa de acordo com a dificuldade.
+            if dificuldade <= 1:
+                recompensa = 15
+
+            elif dificuldade <= 3:
+                recompensa = 25
+
+            else:
+                recompensa = 40
+
+            # Adiciona as moedas ao saldo do jogador.
+            estado.moedas += recompensa
+
+            print(f"Você recebeu {recompensa} moedas!")
+            print(f"Saldo atual: {estado.moedas} moedas.")
+
             return True
 
         inimigo.atacar_player(jogador)
@@ -77,27 +98,34 @@ def usar_item(estado: Estado, inimigo: Inimigo, jogador: Player) -> None:
         print("Você não tem itens no inventário.")
         return
 
+    # Exibe os itens disponíveis no inventário.
     for indice, item in enumerate(estado.inventario):
         print(f"{indice + 1} - {item.tipo}")
 
+    # Solicita qual item o jogador deseja utilizar.
     opcao = ler_opcao("Qual item deseja usar? ", 1, len(estado.inventario))
+
     indice = opcao - 1
     item = estado.inventario[indice]
 
+    # Verifica se o item selecionado possui efeito de cura.
     if item.cura <= 0:
         print("Esse item não é uma poção de cura!")
         return
 
+    # Impede o uso de poções quando a vida já está cheia.
     if jogador.vida >= estado.vida_maxima:
         print("Sua vida está cheia!")
         return
 
+    # Recupera a vida sem ultrapassar o limite máximo.
     vida_anterior = jogador.vida
     jogador.vida = min(jogador.vida + item.cura, estado.vida_maxima)
 
     # Atualiza a vida compartilhada do jogo.
     estado.vida = jogador.vida
 
+    # Remove a poção utilizada do inventário.
     estado.inventario.pop(indice)
 
     print(f"Você recuperou {jogador.vida - vida_anterior} pontos de vida!")

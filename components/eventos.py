@@ -1,3 +1,4 @@
+
 """Eventos aleatórios da masmorra (inimigos, loot e puzzles)."""
 
 import random
@@ -56,15 +57,43 @@ def gerar_loot(dificuldade: int) -> Item:
 
     print("Você encontrou um item!")
 
-    return Item(tipo=tipo, atk=ataque, dfs=defesa, cura=cura)
+    return Item(
+        tipo=tipo,
+        atk=ataque,
+        dfs=defesa,
+        cura=cura
+    )
 
 
-def gerar_puzzle(dificuldade: int) -> bool:
-    """Executa um puzzle de acordo com a dificuldade atual."""
+def gerar_puzzle(dificuldade: int, estado: Estado) -> bool:
+    """Executa um puzzle e recompensa o jogador se acertar."""
 
     print(f"Você encontrou um puzzle (dificuldade {dificuldade}).")
 
-    return executar_puzzle_matematico(dificuldade)
+    # Executa o puzzle e verifica se o jogador acertou.
+    acertou = executar_puzzle_matematico(dificuldade)
+
+    # Não concede moedas caso o jogador erre.
+    if not acertou:
+        return False
+
+    # Define a recompensa de acordo com a dificuldade.
+    if dificuldade <= 1:
+        recompensa = 10
+
+    elif dificuldade <= 3:
+        recompensa = 20
+
+    else:
+        recompensa = 35
+
+    # Adiciona a recompensa ao saldo do jogador.
+    estado.moedas += recompensa
+
+    print(f"Você ganhou {recompensa} moedas!")
+    print(f"Saldo atual: {estado.moedas} moedas.")
+
+    return True
 
 
 def _perguntar_interacao(interacoes: tuple[str, ...]) -> int:
@@ -105,7 +134,13 @@ def chamar_evento(estado: Estado, jogador: Player) -> bool:
     eventos = (spawnar_inimigo, gerar_loot, gerar_puzzle)
 
     evento = random.choice(eventos)
-    resultado = evento(dificuldade)
+
+    # O puzzle também precisa receber o estado para adicionar moedas.
+    if evento is gerar_puzzle:
+        resultado = evento(dificuldade, estado)
+
+    else:
+        resultado = evento(dificuldade)
 
     # Verifica se o evento gerou um item.
     if isinstance(resultado, Item):
