@@ -13,9 +13,8 @@ from components.jogo import iniciar_jogo
 from components.menus import mostrar_menu_principal, mostrar_menu_signin
 
 # Importa as funções responsáveis por carregar e salvar o progresso.
-from components.persistencia import carregar_jogo, salvar_jogo
-
 from components.modelos import Player
+from components.persistencia import carregar_jogo, salvar_jogo
 
 
 def lidar_com_signin_login(estado: Estado) -> bool:
