@@ -81,6 +81,11 @@ def lutar(estado: Estado, inimigo: Inimigo, jogador: Player) -> bool:
 def fugir(estado: Estado, inimigo: Inimigo) -> bool:
     """Executa a tentativa de fuga do inimigo."""
 
+    # O chefe final não pode ser evitado.
+    if inimigo.chefe:
+        print("Não há como fugir do chefe final!")
+        return False
+
     chance_fuga = random.randint(1, 100)
 
     if chance_fuga <= 70:
@@ -100,7 +105,10 @@ def usar_item(estado: Estado, inimigo: Inimigo, jogador: Player) -> None:
 
     # Exibe os itens disponíveis no inventário.
     for indice, item in enumerate(estado.inventario):
-        print(f"{indice + 1} - {item.tipo}")
+        print(
+            f"{indice + 1} - {item.tipo} "
+            f"(Ataque: {item.atk} | Defesa: {item.dfs} | Cura: {item.cura})"
+        )
 
     # Solicita qual item o jogador deseja utilizar.
     opcao = ler_opcao("Qual item deseja usar? ", 1, len(estado.inventario))

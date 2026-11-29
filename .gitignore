@@ -9,3 +9,6 @@ venv/
 # IDE
 .idea/
 .vscode/
+
+# Arquivos de save (contêm as contas dos jogadores)
+*.save

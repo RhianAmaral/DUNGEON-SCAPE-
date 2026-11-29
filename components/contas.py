@@ -33,11 +33,19 @@ def cadastro(estado: Estado) -> None:
 
     usuario = input("Crie seu nome de usuário: ")
 
+    if not usuario.strip():
+        print("Informe um nome de usuário.")
+        return
+
     if usuario in estado.contas:
         print("Esse usuário já existe!")
         return
 
     senha = input("Crie sua senha: ")
+
+    if not senha:
+        print("Informe uma senha.")
+        return
 
     criar_conta(estado, usuario, senha)
 

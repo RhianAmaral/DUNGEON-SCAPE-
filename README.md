@@ -40,7 +40,7 @@ O projeto tem como objetivo aplicar conceitos de lógica de programação na con
 
 ### Pré-requisitos
 
-- Python 3 instalado.
+- Python 3.10 ou superior instalado.
 - Tkinter (já vem com o Python no Windows e no macOS; no Linux, instale o pacote `python3-tk`). Sem ele, o jogo abre o menu em texto.
 - Git instalado, caso queira clonar o repositório.
 
@@ -86,6 +86,8 @@ DUNGEON-SCAPE-/
     ├── inventario.py       # Regras do inventário
     ├── combate.py          # Lutar, fugir e usar item
     ├── eventos.py          # Inimigos, loot, puzzles e evento aleatório
+    ├── puzzle.py           # Puzzle matemático
+    ├── loja.py             # Loja do comerciante (compra de poções e equipamentos)
     └── jogo.py             # Exploração de salas e fluxo da partida
 ```
 

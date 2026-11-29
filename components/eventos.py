@@ -6,6 +6,9 @@ import random
 # Importa as funções responsáveis pelo combate.
 from .combate import fugir, lutar, usar_item
 
+# Importa a sala final, onde o chefe aparece.
+from .config import SALA_FINAL
+
 # Importa a função responsável por ler e validar opções.
 from .entrada import ler_opcao
 
@@ -37,6 +40,18 @@ def spawnar_inimigo(dificuldade: int) -> Inimigo:
     return Inimigo(vida=vida, ataque=ataque, defesa=defesa)
 
 
+def spawnar_chefe(dificuldade: int) -> Inimigo:
+    """Cria o chefe final, mais forte que os inimigos comuns."""
+
+    vida = 30 + dificuldade * 2
+    ataque = 5 + dificuldade * 1.2
+    defesa = 2 + dificuldade
+
+    print("O chefe final da masmorra apareceu!")
+
+    return Inimigo(vida=vida, ataque=ataque, defesa=defesa, chefe=True)
+
+
 def gerar_loot(dificuldade: int) -> Item:
     """Gera uma arma, uma armadura ou um item de cura."""
 
@@ -50,7 +65,7 @@ def gerar_loot(dificuldade: int) -> Item:
         defesa = 3 + dificuldade
 
     elif tipo == "arma":
-        ataque = (3 + dificuldade) * 1.5
+        ataque = (7 + dificuldade) * 1.5
 
     elif tipo == "cura":
         cura = 50
@@ -124,6 +139,17 @@ def chamar_evento(estado: Estado, jogador: Player) -> bool:
     # Atualiza o contador de eventos e a dificuldade.
     estado.tick += 1
     dificuldade = estado.tick // 2
+
+    # Na sala final o chefe aparece obrigatoriamente, uma única vez.
+    if estado.sala_atual == SALA_FINAL and not estado.chefe_derrotado:
+        chefe = spawnar_chefe(dificuldade)
+        sobreviveu = lutar(estado, chefe, jogador)
+
+        # Só registra a derrota do chefe se ele realmente morreu.
+        if sobreviveu and chefe.vida <= 0:
+            estado.chefe_derrotado = True
+
+        return sobreviveu
 
     # Verifica se a sala é especial ou se o comerciante apareceu por sorteio.
     if estado.sala_atual % 5 == 0 or random.random() < 0.10:

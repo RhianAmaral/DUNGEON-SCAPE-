@@ -24,6 +24,8 @@ class Estado:
     moedas: int = 0
     arma_equipada: Item | None = None
     armadura_equipada: Item | None = None
+    chefe_derrotado: bool = False
+    vitoria: bool = False
 
     def reiniciar_partida(self, jogador: Player | None = None) -> None:
         """Reinicia o progresso e os atributos do jogador.
@@ -39,6 +41,8 @@ class Estado:
         self.moedas = 0
         self.arma_equipada = None
         self.armadura_equipada = None
+        self.chefe_derrotado = False
+        self.vitoria = False
 
         if jogador is not None:
             jogador.vida = self.vida_maxima

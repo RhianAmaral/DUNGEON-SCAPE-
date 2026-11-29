@@ -12,6 +12,12 @@ TEXTO_COMO_JOGAR = (
     "4. Ao encontrar um item, escolha entre pegar ou descartar. Diante de um "
     "inimigo, escolha entre lutar, fugir ou usar um item.\n"
     "5. Quanto mais salas você explora, mais difícil a masmorra fica.\n"
+    "6. Derrotar inimigos e resolver puzzles rende moedas. De tempos em tempos "
+    "um comerciante aparece para você comprar poções e equipamentos.\n"
+    "7. No inventário você pode equipar armas e armaduras e usar poções.\n"
+    "8. A masmorra tem 10 salas. Na última, você enfrenta o chefe final e "
+    "não pode fugir dele. Ao derrotá-lo, a saída é liberada: escolha sair da "
+    "masmorra para vencer. Se sua vida chegar a zero, a partida termina.\n"
     "\n"
     "Boa sorte, aventureiro!"
 )

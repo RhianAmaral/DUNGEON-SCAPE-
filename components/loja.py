@@ -9,7 +9,7 @@ from .modelos import Item
 CATALOGO = [
     ("Poção pequena", 40, 0, 0, 30),
     ("Poção grande", 75, 0, 0, 60),
-    ("Espada de ferro", 120, 10, 0, 0),
+    ("Espada de ferro", 120, 15, 0, 0),
     ("Escudo reforçado", 100, 0, 8, 0),
 ]
 
