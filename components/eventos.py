@@ -6,8 +6,8 @@ import random
 # Importa as funções responsáveis pelo combate.
 from .combate import fugir, lutar, usar_item
 
-# Importa a sala final, onde o chefe aparece.
-from .config import SALA_FINAL
+# Importa as configurações da masmorra.
+from .config import CHANCE_SALA_VAZIA, NIVEL_MAXIMO, SALA_FINAL
 
 # Importa a função responsável por ler e validar opções.
 from .entrada import ler_opcao
@@ -31,25 +31,48 @@ from .loja import abrir_loja
 def spawnar_inimigo(dificuldade: int) -> Inimigo:
     """Cria um inimigo de acordo com a dificuldade atual."""
 
-    vida = 10 + dificuldade
-    ataque = dificuldade * 0.6
-    defesa = 2 + dificuldade
+    # Quanto mais avançada a masmorra, maior a chance de um inimigo reforçado.
+    nivel = dificuldade
+    reforcado = random.random() < min(0.30, 0.02 * dificuldade)
 
-    print("Um inimigo apareceu!")
+    if reforcado:
+        nivel += 2
 
-    return Inimigo(vida=vida, ataque=ataque, defesa=defesa)
+    vida = 10 + 2 * nivel
+    ataque = 1 + 0.7 * nivel
+    defesa = 1 + nivel // 3
+    recompensa = 10 + 2 * nivel
+
+    if reforcado:
+        print("Um inimigo reforçado apareceu!")
+    else:
+        print("Um inimigo apareceu!")
+
+    return Inimigo(
+        vida=vida,
+        ataque=ataque,
+        defesa=defesa,
+        recompensa=recompensa,
+    )
 
 
 def spawnar_chefe(dificuldade: int) -> Inimigo:
     """Cria o chefe final, mais forte que os inimigos comuns."""
 
-    vida = 30 + dificuldade * 2
-    ataque = 5 + dificuldade * 1.2
-    defesa = 2 + dificuldade
+    vida = 70 + 3 * dificuldade
+    ataque = 5 + dificuldade
+    defesa = 3 + dificuldade // 2
+    recompensa = 100 + 5 * dificuldade
 
     print("O chefe final da masmorra apareceu!")
 
-    return Inimigo(vida=vida, ataque=ataque, defesa=defesa, chefe=True)
+    return Inimigo(
+        vida=vida,
+        ataque=ataque,
+        defesa=defesa,
+        chefe=True,
+        recompensa=recompensa,
+    )
 
 
 def gerar_loot(dificuldade: int) -> Item:
@@ -62,10 +85,10 @@ def gerar_loot(dificuldade: int) -> Item:
     cura = 0
 
     if tipo == "armadura":
-        defesa = 3 + dificuldade
+        defesa = 3 + dificuldade // 2
 
     elif tipo == "arma":
-        ataque = (7 + dificuldade) * 1.5
+        ataque = 11 + dificuldade
 
     elif tipo == "cura":
         cura = 50
@@ -76,7 +99,7 @@ def gerar_loot(dificuldade: int) -> Item:
         tipo=tipo,
         atk=ataque,
         dfs=defesa,
-        cura=cura
+        cura=cura,
     )
 
 
@@ -136,11 +159,11 @@ def chamar_evento(estado: Estado, jogador: Player) -> bool:
     Retorna False se o jogador morreu e True caso contrário.
     """
 
-    # Atualiza o contador de eventos e a dificuldade.
+    # Atualiza o contador de eventos e limita a dificuldade máxima.
     estado.tick += 1
-    dificuldade = estado.tick // 2
+    dificuldade = min(estado.tick // 2, NIVEL_MAXIMO)
 
-    # Na sala final o chefe aparece obrigatoriamente, uma única vez.
+    # Na sala final, o chefe aparece obrigatoriamente uma única vez.
     if estado.sala_atual == SALA_FINAL and not estado.chefe_derrotado:
         chefe = spawnar_chefe(dificuldade)
         sobreviveu = lutar(estado, chefe, jogador)
@@ -151,6 +174,16 @@ def chamar_evento(estado: Estado, jogador: Player) -> bool:
 
         return sobreviveu
 
+    # Durante o retorno, algumas salas podem estar vazias.
+    # Salas especiais continuam podendo ter comerciantes.
+    if (
+        estado.chefe_derrotado
+        and estado.sala_atual % 5 != 0
+        and random.random() < CHANCE_SALA_VAZIA
+    ):
+        print("A sala está silenciosa. Você segue em frente.")
+        return True
+
     # Verifica se a sala é especial ou se o comerciante apareceu por sorteio.
     if estado.sala_atual % 5 == 0 or random.random() < 0.10:
         evento_comerciante(estado)
@@ -158,37 +191,31 @@ def chamar_evento(estado: Estado, jogador: Player) -> bool:
 
     # Sorteia um dos eventos normais da masmorra.
     eventos = (spawnar_inimigo, gerar_loot, gerar_puzzle)
-
     evento = random.choice(eventos)
 
     # O puzzle também precisa receber o estado para adicionar moedas.
     if evento is gerar_puzzle:
         resultado = evento(dificuldade, estado)
-
     else:
         resultado = evento(dificuldade)
 
     # Verifica se o evento gerou um item.
     if isinstance(resultado, Item):
-
         escolha = _perguntar_interacao(resultado.interacoes)
 
         if escolha == 1:
             pegar_item(estado, resultado)
-
         else:
             print("Você descartou o item.")
 
     # Verifica se o evento gerou um inimigo.
     elif isinstance(resultado, Inimigo):
-
         escolha = _perguntar_interacao(resultado.interacoes)
 
         if escolha == 1:
             return lutar(estado, resultado, jogador)
 
         elif escolha == 2:
-
             if fugir(estado, resultado):
                 return True
 

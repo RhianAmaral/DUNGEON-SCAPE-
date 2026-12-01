@@ -26,18 +26,8 @@ def lutar(estado: Estado, inimigo: Inimigo, jogador: Player) -> bool:
         if inimigo.vida <= 0:
             print("Você derrotou o inimigo!")
 
-            # Identifica a dificuldade do inimigo pela sua defesa.
-            dificuldade = max(0, round(inimigo.defesa - 2))
-
-            # Define a recompensa de acordo com a dificuldade.
-            if dificuldade <= 1:
-                recompensa = 15
-
-            elif dificuldade <= 3:
-                recompensa = 25
-
-            else:
-                recompensa = 40
+            # Utiliza a recompensa definida na criação do inimigo.
+            recompensa = inimigo.recompensa
 
             # Adiciona as moedas ao saldo do jogador.
             estado.moedas += recompensa
@@ -73,8 +63,26 @@ def lutar(estado: Estado, inimigo: Inimigo, jogador: Player) -> bool:
                     break
 
             elif escolha == 3:
+                itens_antes = len(estado.inventario)
+
                 usar_item(estado, inimigo, jogador)
                 estado.vida = jogador.vida
+
+                # Se nenhuma poção foi usada, o turno não é consumido.
+                if len(estado.inventario) == itens_antes:
+                    continue
+
+                # O inimigo ataca após o jogador utilizar a poção.
+                inimigo.atacar_player(jogador)
+                estado.vida = jogador.vida
+
+                print("O inimigo te atacou enquanto você bebia a poção!")
+                print(f"Sua vida: {jogador.vida}")
+
+                if jogador.vida <= 0:
+                    morte()
+                    return False
+
                 break
 
 

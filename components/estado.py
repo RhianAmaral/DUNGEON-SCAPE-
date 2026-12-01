@@ -1,9 +1,9 @@
 
-
 """Estado compartilhado do jogo (substitui as variáveis globais)."""
 
 from dataclasses import dataclass, field
 
+from .config import SALA_ENTRADA
 from .modelos import Item, Player
 
 
@@ -16,7 +16,7 @@ class Estado:
     usuario: str = ""
     tick: int = 0
     inventario: list[Item] = field(default_factory=list)
-    sala_atual: int = 1
+    sala_atual: int = SALA_ENTRADA
     vida_maxima: int = 100
     vida: int = 100
     ataque_base: int = 10
@@ -28,13 +28,11 @@ class Estado:
     vitoria: bool = False
 
     def reiniciar_partida(self, jogador: Player | None = None) -> None:
-        """Reinicia o progresso e os atributos do jogador.
-
-        """
+        """Reinicia o progresso e os atributos do jogador."""
 
         self.tick = 0
         self.inventario.clear()
-        self.sala_atual = 1
+        self.sala_atual = SALA_ENTRADA
         self.vida = self.vida_maxima
         self.ataque_base = 10
         self.defesa_base = 0
