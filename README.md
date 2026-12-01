@@ -1,4 +1,5 @@
 
+
 # ESCAPE DA MASMORRA
 
 **Integrantes**
@@ -17,17 +18,17 @@
 
 O jogador precisa explorar uma masmorra com 20 salas, enfrentar inimigos, resolver puzzles, coletar itens e administrar seus recursos para conseguir escapar.
 
-O projeto tem como objetivo aplicar conceitos de lógica de programação e desenvolvimento de software na construção de uma experiência interativa, com sistemas organizados em módulos e utilizando programação orientada a objetos.
+O projeto tem como objetivo aplicar conceitos de lógica de programação e desenvolvimento de software na construção de uma experiência interativa, utilizando programação orientada a objetos e uma interface gráfica desenvolvida com Tkinter.
 
 ## Funcionalidades
 
-* Menu inicial interativo.
+* Menu inicial interativo com interface gráfica.
 * Sistema de cadastro, login e logout.
 * Sistema de exploração de salas.
+* Escolhas entre portas para avançar pela masmorra.
 * Eventos aleatórios durante a exploração.
 * Sistema de combate com inimigos e chefe final.
 * Dificuldade progressiva conforme o avanço na masmorra.
-* Inimigos reforçados com atributos e recompensas especiais.
 * Sistema de inventário.
 * Coleta e utilização de itens.
 * Sistema de equipamentos, com armas e armaduras.
@@ -42,7 +43,7 @@ O projeto tem como objetivo aplicar conceitos de lógica de programação e dese
 ## Tecnologias utilizadas
 
 - **Python** — linguagem de programação.
-- **Tkinter** — criação da interface gráfica inicial.
+- **Tkinter** — desenvolvimento da interface gráfica.
 - **JSON** — armazenamento de dados.
 - **Git** — controle de versão.
 - **GitHub** — hospedagem do código-fonte.
@@ -80,15 +81,16 @@ O projeto tem como objetivo aplicar conceitos de lógica de programação e dese
 ## Como funciona o jogo
 
 1. Registre-se ou faça login para iniciar uma partida.
-2. Explore as salas da masmorra e enfrente os eventos encontrados.
-3. Colete itens, resolva puzzles e derrote inimigos para conseguir moedas.
-4. Utilize o comerciante para comprar poções e equipamentos.
-5. Equipe armas e armaduras para melhorar seus atributos de combate.
-6. Avance pela masmorra, enfrentando inimigos progressivamente mais fortes.
-7. Na sala 20, enfrente o chefe final. Não é possível fugir desse combate.
-8. Após derrotar o chefe, retorne à sala 1 para encontrar a saída e concluir a fuga.
+2. Escolha uma das três portas para explorar a masmorra.
+3. Enfrente eventos como inimigos, tesouros, enigmas e comerciantes.
+4. Colete itens, resolva puzzles e derrote inimigos para conseguir moedas.
+5. Utilize o comerciante para comprar poções e equipamentos.
+6. Equipe armas e armaduras e administre seus recursos.
+7. Avance pela masmorra, enfrentando inimigos progressivamente mais fortes.
+8. Na sala 20, enfrente o chefe final. Não é possível fugir desse combate.
+9. Após derrotar o chefe, retorne à sala 1 para encontrar a saída e concluir a fuga.
 
-**Atenção:** o caminho de volta também apresenta perigos. Gerencie sua vida e seus recursos para conseguir escapar.
+**Atenção:** o caminho de volta também apresenta perigos. Usar uma poção consome seu turno. Se sua vida chegar a zero, a partida termina.
 
 ## Estrutura do projeto
 
@@ -102,7 +104,10 @@ DUNGEON-SCAPE-/
     ├── estado.py
     ├── entrada.py
     ├── menus.py
+    ├── tema.py
     ├── tela_inicial.py
+    ├── tela_jogo.py
+    ├── motor.py
     ├── comoJogar.py
     ├── contas.py
     ├── persistencia.py
@@ -117,11 +122,14 @@ DUNGEON-SCAPE-/
 ### Principais módulos
 
 - `config.py` — constantes e configurações do jogo.
-- `modelos.py` — classes que representam inimigos, jogadores e itens.
+- `modelos.py` — classes que representam inimigos e itens.
 - `estado.py` — gerenciamento do estado da partida.
 - `entrada.py` — leitura e validação das entradas do jogador.
 - `menus.py` — menus e textos exibidos no terminal.
-- `tela_inicial.py` — interface gráfica inicial.
+- `tema.py` — cores, fontes e medidas compartilhadas pela interface.
+- `tela_inicial.py` — interface gráfica inicial, login, registro e instruções.
+- `tela_jogo.py` — interface gráfica da partida.
+- `motor.py` — regras da partida utilizadas pela interface gráfica.
 - `comoJogar.py` — instruções de como jogar.
 - `contas.py` — cadastro, login e logout.
 - `persistencia.py` — salvamento e carregamento de dados.
@@ -130,7 +138,7 @@ DUNGEON-SCAPE-/
 - `eventos.py` — eventos aleatórios, inimigos, itens e puzzles.
 - `puzzle.py` — sistema de puzzles matemáticos.
 - `loja.py` — comerciante e sistema de compras.
-- `jogo.py` — exploração das salas e fluxo principal da partida.
+- `jogo.py` — exploração de salas e fluxo da partida no modo texto.
 
 ## Conceitos aplicados
 
@@ -148,10 +156,10 @@ Durante o desenvolvimento, são aplicados conceitos como:
 
 ## Testes
 
-Para executar os testes automatizados do projeto, utilize:
+Para executar os testes automatizados, utilize:
 
 ```bash
-python -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -v
 ```
 
 ---

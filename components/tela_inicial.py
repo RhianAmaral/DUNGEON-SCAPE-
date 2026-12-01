@@ -5,60 +5,47 @@ pasta ``assets`` e existem em três tamanhos; o tamanho é escolhido de acordo
 com a altura da tela do jogador.
 
 Os botões são desenhados por cima da imagem de fundo, então dá para mudar
-os textos e as ações sem mexer nas imagens.
+os textos e as ações sem mexer nas imagens. Ao clicar em "Iniciar Jogo" a
+partida abre na mesma janela (veja ``tela_jogo.py``).
 """
 
 import sys
 import tkinter as tk
-from pathlib import Path
 from tkinter import font as tkfont
 
 from .comoJogar import TEXTO_COMO_JOGAR, TITULO_COMO_JOGAR
 from .contas import autenticar, criar_conta, logout
 from .estado import Estado
-from .jogo import iniciar_jogo
-from .persistencia import salvar_jogo
 from .modelos import Player
-
-PASTA_ASSETS = Path(__file__).resolve().parent.parent / "assets"
-
-# Todas as medidas de layout abaixo foram pensadas para a imagem original
-# (1518 x 1036) e são multiplicadas pela escala da janela.
-LARGURA_REF = 1518
-ALTURA_REF = 1036
-LARGURAS_DISPONIVEIS = (1280, 1100, 900)
+from .persistencia import salvar_jogo
+from .tela_jogo import TelaJogo
+from .tema import (
+    ALTURA_REF,
+    COR_BORDA,
+    COR_BOTAO,
+    COR_BOTAO_HOVER,
+    COR_CAMPO,
+    COR_ERRO,
+    COR_FUNDO,
+    COR_OURO,
+    COR_TEXTO,
+    COR_TEXTO_APAGADO,
+    COR_TEXTO_SEL,
+    COR_VERMELHO,
+    COR_VERMELHO_HOVER,
+    FONTES_PREFERIDAS,
+    LARGURA_REF,
+    LARGURAS_DISPONIVEIS,
+    PASTA_ASSETS,
+)
 
 CENTRO_X = 468        # centro horizontal dos botões
 PRIMEIRO_Y = 545      # centro vertical do primeiro botão
 ESPACO_Y = 74         # distância entre os centros dos botões
-ICONE_X = 285         # centro do ícone (botão não selecionado)
-TEXTO_X = 333         # início do texto (botão não selecionado)
-DESLOCA_SEL = -22     # o botão selecionado é mais largo e "sai" para a esquerda
+ICONE_ESQ = 60        # ícone: distância da borda esquerda da imagem do botão
+TEXTO_DESLOCA = 14    # o texto fica centrado, levemente à direita por causa do ícone
 LARGURA_SEL = (218, 718)
 RASTREIO = 4          # espaço extra entre as letras
-
-# Paleta
-COR_FUNDO = "#120d0a"
-COR_CAMPO = "#1d1611"
-COR_BORDA = "#6b4f2a"
-COR_OURO = "#c9a15a"
-COR_TEXTO = "#cbb892"
-COR_TEXTO_SEL = "#f6e8c8"
-COR_VERMELHO = "#7a1a14"
-COR_VERMELHO_HOVER = "#a02419"
-COR_BOTAO = "#241b14"
-COR_ERRO = "#e0624a"
-
-FONTES_PREFERIDAS = (
-    "Cinzel",
-    "Palatino Linotype",
-    "Book Antiqua",
-    "Georgia",
-    "Cambria",
-    "Times New Roman",
-    "DejaVu Serif",
-    "Liberation Serif",
-)
 
 
 def _ativar_dpi_alto() -> None:
@@ -79,11 +66,10 @@ def _ativar_dpi_alto() -> None:
 class JanelaInicial:
     """Menu inicial: Iniciar Jogo, Login, Registrar-se, Como Jogar e Sair."""
 
-    # construtor (lima y)
     def __init__(self, estado: Estado, jogador: Player):
         self.estado = estado
-
         self.jogador = jogador
+        self.tela_jogo: TelaJogo | None = None
         _ativar_dpi_alto()
         self.root = tk.Tk()
         self.root.title("Dungeon Escape")
@@ -114,7 +100,7 @@ class JanelaInicial:
         )
 
         self.botoes = [
-            {"icone": "play", "rotulo": lambda: "Iniciar Jogo", "acao": self.iniciar_jogo_atual},
+            {"icone": "play", "rotulo": lambda: "Iniciar Jogo", "acao": self.iniciar},
             {
                 "icone": "user",
                 "rotulo": lambda: "Logout" if self.estado.logado else "Login",
@@ -134,12 +120,7 @@ class JanelaInicial:
         self.canvas.bind("<Motion>", self._ao_mover)
         self.canvas.bind("<Leave>", lambda _e: self.canvas.config(cursor=""))
         self.canvas.bind("<Button-1>", self._ao_clicar)
-        for tecla in ("<Up>", "<Left>"):
-            self.root.bind(tecla, lambda _e: self._mover_selecao(-1))
-        for tecla in ("<Down>", "<Right>", "<Tab>"):
-            self.root.bind(tecla, lambda _e: self._mover_selecao(1))
-        for tecla in ("<Return>", "<KP_Enter>", "<space>"):
-            self.root.bind(tecla, lambda _e: self._ativar(self.selecionado))
+        self._ligar_teclas()
         self.root.protocol("WM_DELETE_WINDOW", self.sair)
 
         self._centralizar_na_tela()
@@ -161,14 +142,17 @@ class JanelaInicial:
         self.altura = round(ALTURA_REF * escolhida / LARGURA_REF)
         self.escala = escolhida / LARGURA_REF
 
-    def iniciar_jogo_atual(self) -> None:
-        """Inicia a partida se houver um jogador conectado."""
+    def _ligar_teclas(self) -> None:
+        for tecla in ("<Up>", "<Left>"):
+            self.root.bind(tecla, lambda _e: self._mover_selecao(-1))
+        for tecla in ("<Down>", "<Right>", "<Tab>"):
+            self.root.bind(tecla, lambda _e: self._mover_selecao(1))
+        for tecla in ("<Return>", "<KP_Enter>", "<space>"):
+            self.root.bind(tecla, lambda _e: self._ativar(self.selecionado))
 
-        if not self.estado.logado:
-            self.mensagem("Dungeon Escape", "Realize o login para iniciar o jogo.")
-            return
-
-        self.iniciar(self.jogador)
+    def _desligar_teclas(self) -> None:
+        for tecla in ("<Up>", "<Left>", "<Down>", "<Right>", "<Tab>", "<Return>", "<KP_Enter>", "<space>"):
+            self.root.unbind(tecla)
 
     def px(self, valor: float) -> int:
         """Converte uma medida da imagem original para a escala atual."""
@@ -229,31 +213,38 @@ class JanelaInicial:
 
         selecionado = indice == self.selecionado
         cy = self._centro_y(indice)
-        deslocamento = DESLOCA_SEL if selecionado else 0
         itens = botao["itens"]
 
         quadro = self.img_botao_sel if selecionado else self.img_botao
-        itens.append(self.canvas.create_image(self.px(CENTRO_X), cy, image=quadro))
+        cx = self.px(CENTRO_X)
+        itens.append(self.canvas.create_image(cx, cy, image=quadro))
+
+        # O ícone fica sempre a uma distância fixa da borda esquerda do botão
+        # (alinhado pela esquerda), para não encostar no enfeite da ponta.
+        borda_esquerda = cx - quadro.width() // 2
         itens.append(
             self.canvas.create_image(
-                self.px(ICONE_X + deslocamento),
+                borda_esquerda + self.px(ICONE_ESQ),
                 cy,
+                anchor="w",
                 image=self.img_icones[botao["icone"]],
             )
         )
         self._desenhar_texto(
             itens,
             botao["rotulo"](),
-            self.px(TEXTO_X + deslocamento),
+            cx + self.px(TEXTO_DESLOCA),
             cy,
             self.fonte_botao_sel if selecionado else self.fonte_botao,
             COR_TEXTO_SEL if selecionado else COR_TEXTO,
         )
 
-    def _desenhar_texto(self, itens, texto, x, y, fonte, cor) -> None:
-        """Escreve o texto letra por letra, para dar espaçamento entre elas."""
+    def _desenhar_texto(self, itens, texto, centro_x, y, fonte, cor) -> None:
+        """Escreve o texto centralizado, letra por letra, com espaçamento entre elas."""
         rastreio = self.px(RASTREIO)
         sombra = max(1, self.px(2))
+        total = sum(fonte.measure(letra) for letra in texto) + rastreio * (len(texto) - 1)
+        x = centro_x - total / 2
         for letra in texto:
             largura = fonte.measure(letra)
             centro = x + largura / 2
@@ -275,8 +266,11 @@ class JanelaInicial:
         self._desenhar_botao(self.selecionado)
 
     def _atualizar_status(self) -> None:
-        texto = f"Jogador: {self.estado.usuario}" if self.estado.logado else ""
-        self.canvas.itemconfigure(self.status_id, text=texto)
+        if self.estado.logado:
+            texto, cor = f"Jogador: {self.estado.usuario}", COR_OURO
+        else:
+            texto, cor = "Faça login ou registre-se para jogar", COR_TEXTO_APAGADO
+        self.canvas.itemconfigure(self.status_id, text=texto, fill=cor)
         self.canvas.tag_raise(self.status_id)
 
     # ---------------------------------------------------------------- eventos
@@ -322,23 +316,29 @@ class JanelaInicial:
         self._atualizar_status()
 
     # ----------------------------------------------------------------- ações
-    def iniciar(self, jogador: Player) -> None:
+    def iniciar(self) -> None:
+        """Abre a tela de jogo na mesma janela (exige um jogador conectado)."""
         if not self.estado.logado:
-            self.mensagem("Dungeon Escape", "Realize o login para iniciar o jogo.")
+            self.mensagem(
+                "Dungeon Escape",
+                "Faça login para iniciar o jogo.\nSe ainda não tem conta, use Registrar-se.",
+            )
             return
 
-        # A partida roda no terminal; a janela some enquanto o jogo roda.
-        self.root.withdraw()
-        print("\n[Dungeon Escape] A aventura continua aqui no terminal.")
-        try:
-            iniciar_jogo(self.estado, jogador)
-        except (KeyboardInterrupt, EOFError):
-            print("\nPartida interrompida.")
-        finally:
-            salvar_jogo(self.estado)
-            self.root.deiconify()
-            self.root.lift()
-            self.root.focus_force()
+        self._desligar_teclas()
+        self.canvas.pack_forget()
+        self.tela_jogo = TelaJogo(self)
+        self.tela_jogo.mostrar()
+
+    def voltar_ao_menu(self) -> None:
+        """Chamado pela tela de jogo ao voltar para o menu inicial."""
+        salvar_jogo(self.estado)
+        self.tela_jogo = None
+        self.canvas.pack()
+        self._ligar_teclas()
+        self._atualizar_interface()
+        self.root.focus_force()
+
     # ---------------------------------------------------------------- login
     def alternar_login(self) -> None:
         if self.estado.logado:
@@ -386,7 +386,7 @@ class JanelaInicial:
     # --------------------------------------------------------------- diálogos
     def _botao_dialogo(self, pai, texto, comando, principal=False) -> tk.Label:
         cor = COR_VERMELHO if principal else COR_BOTAO
-        cor_hover = COR_VERMELHO_HOVER if principal else "#3a2b1e"
+        cor_hover = COR_VERMELHO_HOVER if principal else COR_BOTAO_HOVER
         botao = tk.Label(
             pai,
             text=texto,
