@@ -7,7 +7,6 @@
 * Matheus Lima Barbosa
 * Gustavo Chaves Neri Ferreira
 * Rhian Amaral Dionisio da Silva
-* Romulo Batista Costa Santos
 * Richarlyson Vilar dos Santos
 
 > Uma aventura desenvolvida em Python na qual cada decisão pode ser a diferença entre escapar ou permanecer preso na masmorra.
